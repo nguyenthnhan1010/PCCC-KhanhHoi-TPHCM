@@ -1,0 +1,461 @@
+<!-- ... existing code ... -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#dc2626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="114 Khánh Hội" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="dynamicFaviconLink" rel="icon" type="image/png" href="" />
+  <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="192x192" href="" />
+  <link id="dynamicManifestLink" rel="manifest" href="" /><!-- ... existing code ... -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#dc2626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="114 Khánh Hội" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="dynamicFaviconLink" rel="icon" type="image/png" href="
+  <title>Hệ thống Quản lý PCCC &amp; CNCH Phường Khánh Hội (PWA) - TP. Hồ Chí Minh</title>
+<!-- ... existing code ... -->
+        <button
+          type="button"
+          id="openInstallModalBtn"
+          class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 transition cursor-pointer"
+        >
+          <span>📲</span>
+          <span>Cài App</span>
+        </button>
+
+        <button
+          type="button"
+          id="openSettingsModalBtn"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer"
+        >
+<!-- ... existing code ... -->
+  <!-- Modal Nhật ký truy cập & thao tác (Audit Log) -->
+  <div id="auditLogModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">📋 Nhật ký bảo mật &amp; thao tác hệ thống</h3>
+        <button type="button" data-close-modal="auditLogModal" class="text-slate-300 hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3 max-h-[75vh] overflow-y-auto custom-scrollbar text-xs">
+        <div id="auditLogList" class="space-y-2 font-mono"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cài App PWA cho Android, iPhone/iPad (iOS) và Windows -->
+  <div id="installAppModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-950 via-red-950 to-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="modalPwaIconPreview" alt="114 Khánh Hội" class="w-9 h-9 rounded-xl border border-amber-300/60 shadow" />
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base">📲 Cài App • 114 KHÁNH HỘI (PWA)</h3>
+            <p class="text-[11px] text-amber-200">Cài đặt ứng dụng độc lập lên Android, iPhone/iPad và Windows</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="installAppModal" class="text-slate-300 hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto custom-scrollbar text-xs sm:text-sm">
+        <!-- Trạng thái chẩn đoán PWA thời gian thực -->
+        <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-bold text-xs uppercase tracking-wide text-amber-300">Chẩn đoán môi trường PWA</span>
+            <button
+              type="button"
+              id="triggerNativeInstallBtn"
+              class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow cursor-pointer"
+            >
+              ⚡ Cài đặt 114 Khánh Hội ngay
+            </button>
+          </div>
+          <div id="pwaDiagnosticsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-mono">
+            <div class="p-2 rounded-lg bg-slate-800/90 border border-slate-700">
+              <div class="text-slate-400">Giao thức</div>
+              <div id="diagProtocol" class="font-bold text-sky-300 mt-0.5">---</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-800/90 border border-slate-700">
+              <div class="text-slate-400">Service Worker</div>
+              <div id="diagSwStatus" class="font-bold text-amber-300 mt-0.5">---</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-800/90 border border-slate-700">
+              <div class="text-slate-400">Cài trực tiếp</div>
+              <div id="diagPromptStatus" class="font-bold text-emerald-300 mt-0.5">---</div>
+            </div>
+          </div>
+          <p id="pwaProtocolNotice" class="text-[11px] text-amber-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Hướng dẫn từng nền tảng -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+            <div class="font-extrabold text-emerald-950 text-sm">🤖 Android (Chrome / Edge)</div>
+            <ol class="list-decimal list-inside space-y-1.5 text-emerald-950/90 leading-relaxed">
+              <li>Mở trang qua <strong>https://</strong> hoặc <strong>http://localhost</strong> bằng Chrome hoặc Edge.</li>
+              <li>Nhấn nút <strong>Cài đặt 114 Khánh Hội ngay</strong> (nếu hiện) hoặc nhấn biểu tượng <strong>⋮ (3 chấm)</strong> ở góc trên bên phải.</li>
+              <li>Chọn <strong>Cài đặt ứng dụng</strong> hoặc <strong>Thêm vào màn hình chính</strong> và xác nhận <strong>Cài đặt</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-2">
+            <div class="font-extrabold text-sky-950 text-sm">🍎 iPhone / iPad (Safari)</div>
+            <ol class="list-decimal list-inside space-y-1.5 text-sky-950/90 leading-relaxed">
+              <li>Mở ứng dụng bằng trình duyệt <strong>Safari</strong> (trên iOS/iPadOS, trình duyệt khác không hỗ trợ thêm MH chính trực tiếp).</li>
+              <li>Nhấn nút <strong>Chia sẻ</strong> (biểu tượng ô vuông có mũi tên hướng lên).</li>
+              <li>Cuộn xuống chọn <strong>Thêm vào MH chính</strong> (<em>Add to Home Screen</em>) rồi nhấn <strong>Thêm</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-2">
+            <div class="font-extrabold text-indigo-950 text-sm">🪟 Windows (Edge / Chrome)</div>
+            <ol class="list-decimal list-inside space-y-1.5 text-indigo-950/90 leading-relaxed">
+              <li>Mở bằng <strong>Microsoft Edge</strong> hoặc <strong>Google Chrome</strong> qua địa chỉ HTTP/HTTPS.</li>
+              <li>Nhấn biểu tượng <strong>Cài đặt App</strong> trên thanh địa chỉ hoặc vào menu <strong>⋮ / ⋯</strong> → <strong>Ứng dụng</strong> → <strong>Cài đặt trang này làm ứng dụng</strong>.</li>
+              <li>Ứng dụng <strong>114 Khánh Hội</strong> sẽ mở riêng như phần mềm Windows và ghim lên Start/Taskbar.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh điều hướng nhanh dành cho điện thoại (Mobile Bottom Bar) -->
+  <nav id="mobileBottomNav" class="hidden md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 text-slate-200 border-t border-slate-800 backdrop-blur-md" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="grid grid-cols-5 text-[10px] font-bold">
+      <button type="button" data-mob-nav="map" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-amber-300 cursor-pointer">
+        <span>🗺️</span>
+        <span>Bản đồ</span>
+      </button>
+      <button type="button" data-mob-nav="facilities" class="py-2.5 flex flex-col items-center justify-center gap-0.5 hover:text-white cursor-pointer">
+        <span>🏢</span>
+        <span>Cơ sở</span>
+      </button>
+      <button type="button" data-mob-nav="infra" class="py-2.5 flex flex-col items-center justify-center gap-0.5 hover:text-white cursor-pointer">
+        <span>💧🚒</span>
+        <span>Hạ tầng</span>
+      </button>
+      <button type="button" data-mob-nav="alarm" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-rose-400 hover:text-rose-300 cursor-pointer">
+        <span>🚨</span>
+        <span>Báo cháy</span>
+      </button>
+      <button type="button" data-mob-nav="install" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-sky-300 hover:text-sky-200 cursor-pointer">
+        <span>📲</span>
+        <span>Cài App</span>
+      </button>
+    </div>
+  </nav>
+<!-- ... existing code ... -->
+      // -------------------------------------------------------------------
+      // N. KHỞI TẠO SỰ KIỆN KHI TẢI TRANG & ĐÓNG GÓI PWA ĐỘNG TỪ 1 FILE
+      // -------------------------------------------------------------------
+      let deferredInstallPrompt = null;
+      let swRegistrationStatus = "Chưa đăng ký";
+
+      function generatePwaIconDataUrl(size) {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+
+        const r = Math.round(size * 0.2);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.arcTo(size, 0, size, size, r);
+        ctx.arcTo(size, size, 0, size, r);
+        ctx.arcTo(0, size, 0, 0, r);
+        ctx.arcTo(0, 0, size, 0, r);
+        ctx.closePath();
+        ctx.clip();
+
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, "#071324");
+        grad.addColorStop(0.55, "#7f1d1d");
+        grad.addColorStop(1, "#dc2626");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
+        ctx.lineWidth = Math.max(2, Math.round(size * 0.02));
+        ctx.strokeRect(
+          size * 0.04,
+          size * 0.04,
+          size * 0.92,
+          size * 0.92
+        );
+
+        const cx = size * 0.5;
+        const cy = size * 0.34;
+        const sw = size * 0.24;
+        const sh = size * 0.28;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - sh * 0.52);
+        ctx.lineTo(cx + sw * 0.5, cy - sh * 0.24);
+        ctx.lineTo(cx + sw * 0.44, cy + sh * 0.24);
+        ctx.quadraticCurveTo(cx, cy + sh * 0.62, cx, cy + sh * 0.62);
+        ctx.quadraticCurveTo(cx, cy + sh * 0.62, cx - sw * 0.44, cy + sh * 0.24);
+        ctx.lineTo(cx - sw * 0.5, cy - sh * 0.24);
+        ctx.closePath();
+        ctx.fillStyle = "#fef08a";
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, Math.round(size * 0.015));
+        ctx.strokeStyle = "#991b1b";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - sh * 0.25);
+        ctx.bezierCurveTo(
+          cx + sw * 0.25,
+          cy - sh * 0.05,
+          cx + sw * 0.2,
+          cy + sh * 0.25,
+          cx,
+          cy + sh * 0.32
+        );
+        ctx.bezierCurveTo(
+          cx - sw * 0.2,
+          cy + sh * 0.25,
+          cx - sw * 0.25,
+          cy - sh * 0.05,
+          cx,
+          cy - sh * 0.25
+        );
+        ctx.fillStyle = "#dc2626";
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `900 ${Math.round(size * 0.17)}px Inter, Arial, sans-serif`;
+        ctx.fillText("114", cx, size * 0.63);
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = `800 ${Math.round(size * 0.092)}px Inter, Arial, sans-serif`;
+        ctx.fillText("KHÁNH HỘI", cx, size * 0.81);
+
+        ctx.restore();
+        return canvas.toDataURL("image/png");
+      }
+
+      function setupDynamicManifestAndIcons() {
+        const icon192 = generatePwaIconDataUrl(192);
+        const icon512 = generatePwaIconDataUrl(512);
+
+        const favLink = document.getElementById("dynamicFaviconLink");
+        const appleLink = document.getElementById("dynamicAppleTouchIcon");
+        const previewImg = document.getElementById("modalPwaIconPreview");
+        if (favLink) favLink.href = icon192;
+        if (appleLink) appleLink.href = icon192;
+        if (previewImg) previewImg.src = icon192;
+
+        const currentHref = window.location.href.split("#")[0];
+        const manifestObj = {
+          name: "Quản lý PCCC Phường Khánh Hội",
+          short_name: "114 Khánh Hội",
+          description: "Ứng dụng quản lý PCCC & CNCH, bản đồ số, trụ nước, tổ chữa cháy công cộng và tiếp nhận báo cháy Phường Khánh Hội, TP. Hồ Chí Minh.",
+          start_url: currentHref || "./",
+          scope: "./",
+          display: "standalone",
+          orientation: "portrait-primary",
+          background_color: "#071324",
+          theme_color: "#dc2626",
+          lang: "vi",
+          icons: [
+            {
+              src: icon192,
+              sizes: "192x192",
+              type: "image/png",
+              purpose: "any maskable"
+            },
+            {
+              src: icon512,
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "any maskable"
+            }
+          ]
+        };
+
+        const manifestLink = document.getElementById("dynamicManifestLink");
+        if (manifestLink) {
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+          const blobUrl = URL.createObjectURL(blob);
+          manifestLink.href = blobUrl;
+        }
+      }
+
+      async function registerDynamicServiceWorker() {
+        const proto = window.location.protocol;
+        const isHttpContext = proto === "http:" || proto === "https:";
+        if (!isHttpContext) {
+          swRegistrationStatus = "Bị hạn chế (đang mở file://)";
+          return;
+        }
+        if (!("serviceWorker" in navigator)) {
+          swRegistrationStatus = "Trình duyệt không hỗ trợ";
+          return;
+        }
+        try {
+          const swCode = `
+            const CACHE_NAME = "khanhhoi-pccc-pwa-v1";
+            self.addEventListener("install", (event) => {
+              self.skipWaiting();
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]).catch(() => {}))
+              );
+            });
+            self.addEventListener("activate", (event) => {
+              event.waitUntil(
+                caches.keys().then((keys) =>
+                  Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                ).then(() => self.clients.claim())
+              );
+            });
+            self.addEventListener("fetch", (event) => {
+              if (event.request.method !== "GET") return;
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          await navigator.serviceWorker.register(swUrl, { scope: "./" });
+          swRegistrationStatus = "Đã kích hoạt (Active)";
+        } catch (err) {
+          swRegistrationStatus = "Không thể đăng ký trên nguồn Blob/địa chỉ hiện tại";
+          console.warn("SW registration note:", err);
+        }
+      }
+
+      function updateInstallModalDiagnostics() {
+        const proto = window.location.protocol || "unknown";
+        const isHttp = proto === "http:" || proto === "https:";
+        document.getElementById("diagProtocol").textContent = proto;
+        document.getElementById("diagSwStatus").textContent = swRegistrationStatus;
+        document.getElementById("diagPromptStatus").textContent = deferredInstallPrompt
+          ? "Sẵn sàng cài trực tiếp"
+          : "Dùng menu trình duyệt";
+
+        const installBtn = document.getElementById("triggerNativeInstallBtn");
+        const noticeEl = document.getElementById("pwaProtocolNotice");
+
+        if (deferredInstallPrompt) {
+          installBtn.classList.remove("hidden");
+        } else {
+          installBtn.classList.add("hidden");
+        }
+
+        if (!isHttp) {
+          noticeEl.textContent =
+            "Lưu ý: Bạn đang mở trực tiếp từ tệp cục bộ (file://). Android/Windows Chrome/Edge yêu cầu chạy qua máy chủ http:// hoặc https:// để kích hoạt đầy đủ Service Worker và hộp thoại cài đặt PWA tự động; trên iPhone/iPad hãy mở bằng Safari và chọn Chia sẻ -> Thêm vào MH chính.";
+        } else {
+          noticeEl.textContent =
+            "Môi trường HTTP/HTTPS hợp lệ cho PWA. Nếu nút 'Cài đặt 114 Khánh Hội ngay' chưa hiện, hãy làm theo hướng dẫn từng thiết bị bên dưới.";
+        }
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallModalDiagnostics();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        updateInstallModalDiagnostics();
+        showToast("Đã cài đặt ứng dụng 114 Khánh Hội thành công!", "success");
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        setupDynamicManifestAndIcons();
+        await registerDynamicServiceWorker();
+        await ensureAuthInitialized();
+        setupFallbackMapEvents();
+
+        const syncMainAppVisibility = () => {
+          const mainHidden = document.getElementById("mainApp").classList.contains("hidden");
+          const mobNav = document.getElementById("mobileBottomNav");
+          if (mobNav) {
+            if (mainHidden) mobNav.classList.add("hidden");
+            else mobNav.classList.remove("hidden");
+          }
+        };
+
+        const openInstallModalFn = () => {
+          updateInstallModalDiagnostics();
+          openModal("installAppModal");
+        };
+
+        document.getElementById("openInstallModalBtn")?.addEventListener("click", openInstallModalFn);
+        document.getElementById("triggerNativeInstallBtn")?.addEventListener("click", async () => {
+          if (!deferredInstallPrompt) {
+            showToast("Hãy dùng menu trình duyệt để cài đặt ứng dụng.", "info");
+            return;
+          }
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          updateInstallModalDiagnostics();
+          if (choice && choice.outcome === "accepted") {
+            closeModal("installAppModal");
+          }
+        });
+
+        document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.getAttribute("data-mob-nav");
+            document.querySelectorAll("[data-mob-nav]").forEach((b) => {
+              b.classList.remove("text-amber-300");
+            });
+            btn.classList.add("text-amber-300");
+
+            if (tab === "map") {
+              document.getElementById("wardFallbackCanvas")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            } else if (tab === "facilities") {
+              document.getElementById("listPanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else if (tab === "infra") {
+              document.getElementById("hydrantQuickList")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            } else if (tab === "alarm") {
+              document.getElementById("openHelp114ModalBtn")?.click();
+            } else if (tab === "install") {
+              openInstallModalFn();
+            }
+          });
+        });
+
+        const origLoginSubmit = document.getElementById("loginForm").onsubmit;
+        void origLoginSubmit;
+        const observer = new MutationObserver(syncMainAppVisibility);
+        observer.observe(document.getElementById("mainApp"), { attributes: true, attributeFilter: ["class"] });
+        syncMainAppVisibility();
+
+        ["facilityModal", "help114Modal", "infraModal", "excelModal", "settingsModal", "auditLogModal", "installAppModal"].forEach((modalId) => {
+          const el = document.getElementById(modalId);
+          if (el) {
+            el.addEventListener("click", (e) => {
+              if (e.target.id === modalId) closeModal(modalId);
+            });
+          }
+        });
+<!-- ... existing code ... -->
+        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+        });
+        ["facilityModal", "help114Modal", "infraModal", "excelModal", "settingsModal", "auditLogModal"].forEach((modalId) => {
+          document.getElementById(modalId).addEventListener("click", (e) => {
+            if (e.target.id === modalId) closeModal(modalId);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

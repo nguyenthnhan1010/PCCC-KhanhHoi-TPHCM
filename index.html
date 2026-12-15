@@ -227,8 +227,8 @@
 
       <section id="page-users" class="page hidden">
         <div class="page-heading"><div><p class="eyebrow">QUẢN TRỊ HỆ THỐNG</p><h1>Tài khoản & phân quyền</h1><p>Chỉ quản trị viên có thể kích hoạt tài khoản và cấp vai trò.</p></div></div>
-        <div class="card table-card"><div class="table-head"><h2>Người dùng đã đăng ký</h2><span id="profileCount" class="muted small"></span></div><div class="table-wrap"><table><thead><tr><th>Họ tên</th><th>Vai trò</th><th>Ngày đăng ký</th><th>Trạng thái</th><th></th></tr></thead><tbody id="profileRows"></tbody></table></div><div id="profilesEmpty" class="empty hidden">Chưa có tài khoản nào được đăng ký.</div></div>
-        <p class="small muted" style="margin-top: 12px">Tài khoản chỉ được kích hoạt sau khi đã xác minh người dùng. Không cấp quyền quản trị viên nếu không cần thiết.</p>
+        <div class="card table-card"><div class="table-head"><h2>Người dùng đã đăng ký</h2><div class="heading-actions"><span id="profileCount" class="muted small"></span><button id="newUserButton" class="btn btn-primary" type="button">＋ Thêm tài khoản</button></div></div><div class="table-wrap"><table><thead><tr><th>Họ tên</th><th>Vai trò</th><th>Ngày đăng ký</th><th>Trạng thái</th><th></th></tr></thead><tbody id="profileRows"></tbody></table></div><div id="profilesEmpty" class="empty hidden">Chưa có tài khoản nào được đăng ký.</div></div>
+        <p class="small muted" style="margin-top: 12px">Tài khoản tạo mới sẽ ở trạng thái chờ duyệt và phải đổi mật khẩu tạm trong lần đăng nhập đầu. Chỉ kích hoạt sau khi đã xác minh người dùng; không cấp quyền quản trị viên nếu không cần thiết.</p>
       </section>
 
       <section id="authScreen" class="login-wrap hidden">
@@ -248,6 +248,26 @@
           </form>
           <button id="authModeToggle" class="text-button" type="button" style="margin-top: 14px">Chưa có tài khoản? Gửi yêu cầu đăng ký</button>
           <p id="authFeedback" class="small muted" role="status" style="margin: 13px 0 0"></p>
+        </div>
+      </section>
+
+      <section id="changePasswordScreen" class="login-wrap hidden">
+        <div class="login-card">
+          <div class="login-brand">
+            <div class="brand-mark"><img src="./icons/pccc.svg" alt="" /></div>
+            <div><strong>114 KHÁNH HỘI</strong><span>Hệ thống quản lý PCCC & CNCH</span></div>
+          </div>
+          <p class="eyebrow">BẢO MẬT TÀI KHOẢN</p>
+          <h1>Đổi mật khẩu tạm</h1>
+          <p>Hãy đặt mật khẩu riêng trước khi tiếp tục. Tài khoản vẫn cần quản trị viên kích hoạt.</p>
+          <form id="changePasswordForm">
+            <div class="field"><label for="temporaryPassword">Mật khẩu tạm</label><input id="temporaryPassword" type="password" autocomplete="current-password" required minlength="12" maxlength="128" /></div>
+            <div class="field"><label for="newPassword">Mật khẩu mới</label><input id="newPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128" /></div>
+            <div class="field"><label for="confirmNewPassword">Nhập lại mật khẩu mới</label><input id="confirmNewPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128" /></div>
+            <button id="changePasswordSubmit" type="submit" class="btn btn-primary btn-block">Cập nhật mật khẩu</button>
+          </form>
+          <p id="changePasswordFeedback" class="small muted" role="status" style="margin: 13px 0 0"></p>
+          <button id="changePasswordSignOut" class="text-button" type="button" style="margin-top: 14px">Đăng xuất</button>
         </div>
       </section>
 
@@ -336,6 +356,19 @@
           <div class="dialog-head"><h2 id="recordDialogTitle">Thêm dữ liệu</h2><button type="button" class="icon-button" data-close-dialog aria-label="Đóng">×</button></div>
           <div id="recordFields" class="dialog-body"></div>
           <div class="dialog-foot"><button type="button" class="btn btn-outline" data-close-dialog>Hủy</button><button id="recordSubmit" type="submit" class="btn btn-primary">Lưu</button></div>
+        </form>
+      </dialog>
+      <dialog id="createUserDialog" aria-labelledby="createUserDialogTitle">
+        <form id="createUserForm">
+          <div class="dialog-head"><h2 id="createUserDialogTitle">Thêm tài khoản người dùng</h2><button type="button" class="icon-button" data-close-create-user aria-label="Đóng">×</button></div>
+          <div class="dialog-body">
+            <div class="field"><label for="newUserName">Họ và tên</label><input id="newUserName" name="full_name" type="text" maxlength="120" autocomplete="name" required /></div>
+            <div class="field"><label for="newUserEmail">Email</label><input id="newUserEmail" name="email" type="email" maxlength="254" autocomplete="off" required /></div>
+            <div class="field"><label for="newUserPassword">Mật khẩu tạm</label><input id="newUserPassword" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /><small class="muted">Tối thiểu 12 ký tự. Gửi mật khẩu này cho người dùng qua kênh riêng an toàn.</small></div>
+            <div class="field"><label for="newUserRole">Vai trò ban đầu</label><select id="newUserRole" name="role" required><option value="member">Cán bộ</option><option value="dispatcher">Điều phối</option><option value="admin">Quản trị viên</option></select></div>
+            <p class="alert">Tài khoản được tạo ở trạng thái chờ duyệt. Người dùng phải đổi mật khẩu khi đăng nhập lần đầu; sau đó quản trị viên cần kích hoạt tài khoản.</p>
+          </div>
+          <div class="dialog-foot"><button type="button" class="btn btn-outline" data-close-create-user>Hủy</button><button id="createUserSubmit" type="submit" class="btn btn-primary">Tạo tài khoản</button></div>
         </form>
       </dialog>
       <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -472,7 +505,7 @@
         }
 
         function showOnly(id) {
-          ["configScreen", "authScreen", "pendingScreen", "appShell"].forEach((screen) => {
+          ["configScreen", "authScreen", "changePasswordScreen", "pendingScreen", "appShell"].forEach((screen) => {
             $(`#${screen}`).classList.toggle("hidden", screen !== id);
           });
         }
@@ -518,7 +551,7 @@
               const result = await authRequest("/auth/v1/signup", { email, password, data: { full_name: fullName } });
               if (result.access_token && result.user) {
                 setSession(result);
-                await activateUser(result.user);
+                await continueAfterAuth(result.user);
               } else {
                 showAuthFeedback("Đã gửi yêu cầu tạo tài khoản. Hãy xác nhận email và chờ quản trị viên cấp quyền.");
                 $("#authForm").reset();
@@ -526,7 +559,7 @@
             } else {
               const session = await authRequest("/auth/v1/token?grant_type=password", { email, password });
               setSession(session);
-              await activateUser(session.user);
+              await continueAfterAuth(session.user);
             }
           } catch (error) {
             showAuthFeedback(error.message || "Không thể hoàn tất yêu cầu.", true);
@@ -550,12 +583,86 @@
           showAuthFeedback("");
         }
 
+        async function continueAfterAuth(user) {
+          if (user?.user_metadata?.must_change_password === true) {
+            showInitialPasswordChange(user);
+            return;
+          }
+          await activateUser(user);
+        }
+
+        function showInitialPasswordChange(user) {
+          state.user = user;
+          $("#changePasswordForm").reset();
+          $("#changePasswordFeedback").textContent = "";
+          showOnly("changePasswordScreen");
+        }
+
+        async function changeInitialPassword(event) {
+          event.preventDefault();
+          const temporaryPassword = $("#temporaryPassword").value;
+          const password = $("#newPassword").value;
+          const confirmation = $("#confirmNewPassword").value;
+          const submit = $("#changePasswordSubmit");
+          const feedback = $("#changePasswordFeedback");
+          feedback.textContent = "";
+          feedback.style.color = "";
+          if (password.length < 12) {
+            feedback.textContent = "Mật khẩu mới cần có ít nhất 12 ký tự.";
+            feedback.style.color = "#b4232b";
+            return;
+          }
+          if (temporaryPassword === password) {
+            feedback.textContent = "Mật khẩu mới phải khác mật khẩu tạm.";
+            feedback.style.color = "#b4232b";
+            return;
+          }
+          if (password !== confirmation) {
+            feedback.textContent = "Hai mật khẩu không khớp.";
+            feedback.style.color = "#b4232b";
+            return;
+          }
+          if (!state.session?.access_token || !state.user) {
+            feedback.textContent = "Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.";
+            feedback.style.color = "#b4232b";
+            return;
+          }
+          submit.disabled = true;
+          submit.textContent = "Đang cập nhật...";
+          try {
+            const response = await fetch(`${config.supabaseUrl.replace(/\/$/, "")}/functions/v1/complete-initial-password`, {
+              method: "POST",
+              headers: {
+                apikey: config.supabaseAnonKey,
+                Authorization: `Bearer ${state.session.access_token}`,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ temporaryPassword, password })
+            });
+            parseResponse(response, await response.text());
+            const user = {
+              ...state.user,
+              user_metadata: { ...state.user.user_metadata, must_change_password: false }
+            };
+            setSession({ ...state.session, user });
+            state.user = user;
+            $("#changePasswordForm").reset();
+            await activateUser(user);
+          } catch (error) {
+            feedback.textContent = `Không thể đổi mật khẩu: ${error.message}`;
+            feedback.style.color = "#b4232b";
+          } finally {
+            submit.disabled = false;
+            submit.textContent = "Cập nhật mật khẩu";
+          }
+        }
+
         async function activateUser(user) {
           state.user = user;
           let profiles;
           try {
             profiles = await restRequest("profiles", {
-              select: "id,full_name,role,is_active",
+              select: "id,full_name,role,is_active,must_change_password",
               id: `eq.${user.id}`,
               limit: "1"
             });
@@ -566,6 +673,10 @@
           }
           if (!state.session || state.user?.id !== user.id) return;
           const profile = profiles?.[0] || null;
+          if (profile?.must_change_password) {
+            state.profile = profile;
+            return showInitialPasswordChange(user);
+          }
           if (!profile || !profile.is_active) {
             state.profile = profile;
             showOnly("pendingScreen");
@@ -934,6 +1045,43 @@
           toast("Đã cập nhật tài khoản.", "success");
         }
 
+        async function createUser(event) {
+          event.preventDefault();
+          if (!isAdmin() || !state.session?.access_token) {
+            return toast("Chỉ quản trị viên đang đăng nhập mới được tạo tài khoản.", "error");
+          }
+          const form = new FormData(event.currentTarget);
+          const fullName = String(form.get("full_name") || "").trim();
+          const email = String(form.get("email") || "").trim().toLowerCase();
+          const password = String(form.get("password") || "");
+          const role = String(form.get("role") || "member");
+          const button = $("#createUserSubmit");
+          if (password.length < 12) return toast("Mật khẩu tạm cần có ít nhất 12 ký tự.", "error");
+          button.disabled = true;
+          button.textContent = "Đang tạo...";
+          try {
+            const response = await fetch(`${config.supabaseUrl.replace(/\/$/, "")}/functions/v1/admin-create-user`, {
+              method: "POST",
+              headers: {
+                apikey: config.supabaseAnonKey,
+                Authorization: `Bearer ${state.session.access_token}`,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ fullName, email, password, role })
+            });
+            const result = parseResponse(response, await response.text());
+            $("#createUserDialog").close();
+            $("#createUserForm").reset();
+            await loadAll();
+            toast(`Đã tạo tài khoản ${result.email}. Tài khoản đang chờ duyệt; gửi mật khẩu tạm qua kênh riêng.`, "success");
+          } catch (error) {
+            toast(`Không thể tạo tài khoản: ${error.message}`, "error");
+          } finally {
+            button.disabled = false;
+            button.textContent = "Tạo tài khoản";
+          }
+        }
+
         function exportCsv(kind) {
           const data = kind === "facilities" ? state.facilities
             : kind === "infrastructure" ? state.infrastructure : state.incidents;
@@ -959,6 +1107,8 @@
             if (document.visibilityState === "visible" && state.session) loadAll();
           });
           $("#authForm").addEventListener("submit", submitAuth);
+          $("#changePasswordForm").addEventListener("submit", changeInitialPassword);
+          $("#changePasswordSignOut").addEventListener("click", signOut);
           $("#authModeToggle").addEventListener("click", () => {
             state.authMode = state.authMode === "login" ? "signup" : "login";
             updateAuthMode();
@@ -967,6 +1117,13 @@
           $("#signOutBtn").addEventListener("click", signOut);
           $("#menuToggle").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
           $("#recordForm").addEventListener("submit", saveRecord);
+          $("#newUserButton").addEventListener("click", () => {
+            if (!isAdmin()) return toast("Chỉ quản trị viên mới được tạo tài khoản.", "error");
+            $("#createUserForm").reset();
+            $("#createUserDialog").showModal();
+          });
+          $("#createUserForm").addEventListener("submit", createUser);
+          $$("[data-close-create-user]").forEach((button) => button.addEventListener("click", () => $("#createUserDialog").close()));
           $$("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => $("#recordDialog").close()));
           $$(".nav-item").forEach((button) => button.addEventListener("click", () => showPage(button.dataset.page)));
           $$("[data-page-link]").forEach((button) => button.addEventListener("click", () => showPage(button.dataset.pageLink)));
@@ -1019,7 +1176,7 @@
               if (!state.session?.access_token || Number(state.session.expires_at || 0) * 1000 <= Date.now() + 30000) {
                 await refreshSession();
               }
-              if (state.session?.user) await activateUser(state.session.user);
+              if (state.session?.user) await continueAfterAuth(state.session.user);
             } catch (error) {
               console.error("Could not restore session:", error);
               setSession(null);

@@ -36,7 +36,7 @@
    ```
 
    Mở `http://localhost:8000`.
-5. Tạo tài khoản đầu tiên trong trang đăng nhập bằng “Gửi yêu cầu đăng ký”, xác nhận email nếu được yêu cầu. Trong Supabase SQL Editor, nâng tài khoản đầu tiên thành quản trị viên:
+5. Tạo tài khoản đầu tiên bằng “Gửi yêu cầu đăng ký” trong app hoặc từ **Authentication → Users** trong Supabase. Trong Supabase SQL Editor, nâng tài khoản đầu tiên thành quản trị viên:
 
    ```sql
    update public.profiles
@@ -44,8 +44,23 @@
    where id = (select id from auth.users where email = 'admin@donvi.gov.vn');
    ```
 
-   Thay email ví dụ bằng email đã đăng ký. Tài khoản tiếp theo có thể đăng ký từ app; quản trị viên xác minh rồi kích hoạt và phân quyền trong mục **Tài khoản**.
+   Thay email ví dụ bằng email đã đăng ký. Sau khi đăng nhập, tài khoản quản trị có thể tạo người dùng trong app theo hướng dẫn bên dưới.
 6. Nhập dữ liệu cơ sở/hạ tầng đã được đơn vị xác minh. Thêm GPS để mở điểm trên OpenStreetMap. Không sử dụng dữ liệu mẫu cho điều phối thực tế.
+
+## Tạo tài khoản từ app
+
+Quản trị viên có thể tạo tài khoản trong **Tài khoản → Thêm tài khoản**. Người dùng mới ở trạng thái chờ duyệt, phải đổi mật khẩu tạm khi đăng nhập lần đầu và chỉ được truy cập dữ liệu sau khi quản trị viên kích hoạt. Gửi mật khẩu tạm qua kênh riêng an toàn. Cột `profiles.must_change_password` và các hàm RLS trong schema ngăn tài khoản sử dụng dữ liệu trước khi đổi mật khẩu.
+
+Tính năng này dùng Supabase Edge Functions để giữ `service_role` key ở máy chủ, không đưa khóa này vào `config.js` hoặc trình duyệt. Sau khi cập nhật ứng dụng, chạy lại toàn bộ `database/schema.sql` trong SQL Editor để thêm cột bảo vệ mật khẩu đầu tiên. Triển khai cả hai function bằng Supabase CLI:
+
+```bash
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase functions deploy admin-create-user
+supabase functions deploy complete-initial-password
+```
+
+Functions dùng `SUPABASE_URL`, `SUPABASE_ANON_KEY` và `SUPABASE_SERVICE_ROLE_KEY` từ môi trường Edge Functions của dự án. Xác nhận khóa `service_role` chỉ được lưu trong secrets của Supabase, không commit vào GitHub. Nếu đổi domain hosting, cập nhật danh sách `allowedOrigins` trong cả hai file function trước khi deploy lại.
 
 ## Vai trò
 
@@ -59,7 +74,7 @@ Tài khoản đăng ký mới mặc định `is_active = false` và không thể
 
 ## Triển khai và vận hành
 
-- Đây là static web app, không cần bước build hoặc thư viện runtime bên thứ ba. Ứng dụng gọi Supabase Auth/PostgREST qua HTTPS và làm mới dữ liệu mỗi 15 giây khi trang đang mở; không dùng realtime websocket. Supabase là dịch vụ backend riêng; người triển khai cần sở hữu/cấu hình project và hosting.
+- Đây là static web app, không cần bước build hoặc thư viện runtime bên thứ ba. Ứng dụng gọi Supabase Auth/PostgREST và Edge Function tạo tài khoản qua HTTPS, làm mới dữ liệu mỗi 15 giây khi trang đang mở; không dùng realtime websocket. Supabase là dịch vụ backend riêng; người triển khai cần sở hữu/cấu hình project và hosting.
 - Giữ nguyên `config.js` trống trong GitHub nếu project URL/key được thiết lập riêng khi deploy. Project URL và anon key là thông tin công khai, nhưng không được dùng thay cho chính sách RLS.
 - Trước khi dùng dữ liệu vận hành, hãy kiểm tra chính sách lưu giữ dữ liệu, quyền truy cập, sao lưu và quy trình ứng phó sự cố của đơn vị.
 - PWA cache chỉ lưu giao diện; dữ liệu sự cố không được lưu offline. Khi mất Internet, gọi 114 theo quy trình hiện hành và không dựa vào số liệu đã cache để điều phối.

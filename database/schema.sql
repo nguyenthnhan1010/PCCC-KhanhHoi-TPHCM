@@ -6,8 +6,12 @@ create table if not exists public.profiles (
   full_name text not null default '',
   role text not null default 'member' check (role in ('admin', 'dispatcher', 'member')),
   is_active boolean not null default false,
+  must_change_password boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+alter table public.profiles
+  add column if not exists must_change_password boolean not null default false;
 
 create table if not exists public.facilities (
   id uuid primary key default gen_random_uuid(),
@@ -143,7 +147,7 @@ set search_path = ''
 as $$
   select exists (
     select 1 from public.profiles
-    where id = (select auth.uid()) and is_active
+    where id = (select auth.uid()) and is_active and not must_change_password
   );
 $$;
 
@@ -156,7 +160,7 @@ set search_path = ''
 as $$
   select exists (
     select 1 from public.profiles
-    where id = (select auth.uid()) and is_active and role in ('admin', 'dispatcher')
+    where id = (select auth.uid()) and is_active and not must_change_password and role in ('admin', 'dispatcher')
   );
 $$;
 
@@ -169,7 +173,7 @@ set search_path = ''
 as $$
   select exists (
     select 1 from public.profiles
-    where id = (select auth.uid()) and is_active and role = 'admin'
+    where id = (select auth.uid()) and is_active and not must_change_password and role = 'admin'
   );
 $$;
 

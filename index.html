@@ -1,485 +1,203 @@
-<!-- ... existing code ... -->
+<!doctype html>
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#dc2626" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="114 Khánh Hội" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <link id="dynamicFaviconLink" rel="icon" type="image/png" href="" />
-  <link id="<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />" rel="apple-touch-icon" sizes="192x192" href="" />
-  <link id="<link rel="manifest" href="./manifest.json" />" rel="manifest" href="" /><!-- ... existing code ... -->
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#dc2626" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="114 Khánh Hội" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <link id="dynamicFaviconLink" rel="icon" type="image/png" href="
-  <title>Hệ thống Quản lý PCCC &amp; CNCH Phường Khánh Hội (PWA) - TP. Hồ Chí Minh</title>
-<!-- ... existing code ... -->
-        <button
-          type="button"
-          id="openInstallModalBtn"
-          class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 transition cursor-pointer"
-        >
-          <span>📲</span>
-          <span>Cài App</span>
-        </button>
-
-        <button
-          type="button"
-          id="openSettingsModalBtn"
-          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer"
-        >
-<!-- ... existing code ... -->
-  <!-- Modal Nhật ký truy cập & thao tác (Audit Log) -->
-  <div id="auditLogModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-sm sm:text-base">📋 Nhật ký bảo mật &amp; thao tác hệ thống</h3>
-        <button type="button" data-close-modal="auditLogModal" class="text-slate-300 hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Hệ thống Quản lý PCCC - Phường Khánh Hội, TP. Hồ Chí Minh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = { theme: { extend: {
+      fontFamily: { sans: ["Inter", "system-ui", "sans-serif"], mono: ["JetBrains Mono", "monospace"] },
+      colors: { command: { 950: "#070b14", 900: "#0c1322", 850: "#111b2e", 800: "#162238", 700: "#1f304d" } }
+    } } };
+  </script>
+  <style>
+    * { box-sizing: border-box }
+    body { font-family: Inter, system-ui, sans-serif; background: #070b14; color: #f1f5f9 }
+    ::-webkit-scrollbar { width: 6px; height: 6px }
+    ::-webkit-scrollbar-thumb { background: #263859; border-radius: 9999px }
+    #map { height: min(60vh, 620px); min-height: 360px }
+    .leaflet-popup-content-wrapper,.leaflet-popup-tip { background: #0f172a; color: #f8fafc }
+    .marker { width: 18px; height: 18px; border: 2px solid white; border-radius: 50%; box-shadow: 0 4px 12px #0009 }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 12px #ef444400 } }
+    .pulse { animation: pulse 1.4s infinite }
+    @keyframes alarm { 50% { background-color: #b91c1c } }
+    .alarm { animation: alarm 1s infinite }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="toasts" class="fixed right-3 top-3 z-[9999] space-y-2"></div>
+  <main id="login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-command-950 via-slate-900 to-command-950">
+    <section class="w-full max-w-lg rounded-2xl border border-slate-700 bg-command-900 p-6 sm:p-8 shadow-2xl">
+      <div class="mb-6 border-b border-slate-800 pb-5">
+        <p class="mb-2 inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] text-emerald-300">CỔNG ĐIỀU HÀNH PCCC NỘI BỘ</p>
+        <h1 class="text-xl font-bold">Quản lý PCCC Phường Khánh Hội</h1>
+        <p class="text-xs text-slate-400">Công an Phường Khánh Hội • TP. Hồ Chí Minh</p>
       </div>
-      <div class="p-4 sm:p-5 space-y-3 max-h-[75vh] overflow-y-auto custom-scrollbar text-xs">
-        <div id="auditLogList" class="space-y-2 font-mono"></div>
+      <div class="mb-5 rounded-xl border border-sky-800 bg-sky-950/40 p-3 text-xs text-sky-200">
+        Tài khoản mẫu: <b>CB_KHANHHOI</b> • Mật khẩu: <b class="text-amber-300">Pccc@2026</b>
+        <button id="fillCreds" class="ml-2 rounded bg-sky-700 px-2 py-1 text-white">Điền nhanh</button>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <label class="block text-xs text-slate-300">Mã số / Tên đăng nhập
+          <input id="officer" autocomplete="username" required class="mt-1 w-full rounded-xl border border-slate-700 bg-command-950 px-3 py-2.5 text-sm text-white" />
+        </label>
+        <label class="block text-xs text-slate-300">Mật khẩu
+          <input id="password" type="password" autocomplete="current-password" required class="mt-1 w-full rounded-xl border border-slate-700 bg-command-950 px-3 py-2.5 text-sm text-white" />
+        </label>
+        <label class="block text-xs text-slate-300">Mã xác nhận ca trực (PIN 4 số)
+          <input id="pin" inputmode="numeric" maxlength="4" value="1140" required class="mt-1 w-full rounded-xl border border-slate-700 bg-command-950 px-3 py-2.5 font-mono text-sm text-white" />
+        </label>
+        <p id="loginError" class="hidden rounded-lg border border-rose-500/50 bg-rose-950/60 p-3 text-xs text-rose-200"></p>
+        <button class="w-full rounded-xl bg-gradient-to-r from-red-600 to-rose-600 py-3 text-sm font-bold text-white">Đăng nhập Hệ thống PCCC</button>
+      </form>
+      <p class="mt-6 border-t border-slate-800 pt-4 text-[11px] leading-relaxed text-slate-400">Dữ liệu hiển thị ban đầu là dữ liệu giả lập phục vụ kiểm thử nghiệp vụ. Đây là bản demo phía trình duyệt, không thay thế hệ thống xác thực hoặc điều phối nghiệp vụ thực tế.</p>
+    </section>
+  </main>
+
+  <div id="app" class="hidden min-h-screen">
+    <div id="emergency" class="hidden alarm sticky top-0 z-50 border-b border-red-300 bg-red-800 px-4 py-2 text-white">
+      <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+        <strong><span class="mr-2 rounded-full bg-white px-2 py-1 text-red-700">114</span><span id="alarmText"></span></strong>
+        <div class="flex gap-2"><button id="focusRoute" class="rounded bg-white px-3 py-1.5 text-xs font-bold text-red-800">Xem tuyến xe chữa cháy</button><button id="clearAlarm" class="rounded border border-white/40 bg-black/30 px-3 py-1.5 text-xs">Tắt báo động</button></div>
       </div>
     </div>
+    <header class="sticky top-0 z-40 border-b border-slate-800 bg-command-900/95 backdrop-blur">
+      <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-5">
+        <div><h1 class="text-sm font-bold sm:text-base">PCCC Phường Khánh Hội • TP. Hồ Chí Minh</h1><p class="text-[11px] text-slate-400">Cán bộ trực: <span id="activeOfficer" class="text-slate-200"></span> • Cảnh báo sớm: 30 ngày</p></div>
+        <div class="flex flex-wrap gap-2">
+          <button id="simulate" class="rounded-xl bg-red-600 px-3 py-2 text-xs font-semibold">Giả lập báo cháy TP.HCM</button>
+          <button id="toggleSiren" class="rounded-xl border border-slate-700 bg-command-800 px-3 py-2 text-xs">Còi: Tắt</button>
+          <label class="cursor-pointer rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold">Nhập Excel<input id="importFile" type="file" accept=".xlsx,.xls,.csv" class="hidden" /></label>
+          <button id="export" class="rounded-xl bg-sky-700 px-3 py-2 text-xs font-semibold">Xuất Excel</button>
+          <button id="lock" class="rounded-xl border border-slate-700 bg-command-800 px-3 py-2 text-xs text-amber-300">Khóa máy</button>
+        </div>
+      </div>
+      <div class="mx-auto grid max-w-[1600px] grid-cols-2 gap-2 px-3 pb-3 sm:grid-cols-5 sm:px-5">
+        <button data-filter="ALL" class="kpi rounded-lg border border-sky-500/50 bg-command-950 px-3 py-2 text-left text-xs">Tổng cơ sở <b id="total" class="float-right text-sm">0</b></button>
+        <button data-filter="GREEN" class="kpi rounded-lg border border-slate-800 bg-command-950 px-3 py-2 text-left text-xs text-emerald-300">An toàn <b id="green" class="float-right">0</b></button>
+        <button data-filter="YELLOW" class="kpi rounded-lg border border-slate-800 bg-command-950 px-3 py-2 text-left text-xs text-amber-300">Sắp mất AT (≤30 ngày) <b id="yellow" class="float-right">0</b></button>
+        <button data-filter="RED" class="kpi rounded-lg border border-slate-800 bg-command-950 px-3 py-2 text-left text-xs text-rose-300">Mất an toàn <b id="red" class="float-right">0</b></button>
+        <div class="col-span-2 rounded-lg border border-slate-800 bg-command-950 px-3 py-2 text-xs sm:col-span-1">Trụ nước / Tổ CC <b id="infra" class="float-right text-sky-300"></b></div>
+      </div>
+    </header>
+    <main class="mx-auto grid w-full max-w-[1600px] grid-cols-1 items-start gap-4 px-3 py-4 sm:px-5 lg:grid-cols-12">
+      <section class="space-y-3 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-command-900 p-3">
+          <div class="flex gap-2 text-xs"><button class="mapmode rounded bg-sky-700 px-2.5 py-1" data-mode="street">Chi tiết đường phố</button><button class="mapmode rounded bg-command-800 px-2.5 py-1" data-mode="dark">Tương phản tối</button><button class="mapmode rounded bg-command-800 px-2.5 py-1" data-mode="satellite">Vệ tinh</button></div>
+          <div class="flex gap-3 text-xs"><label class="text-sky-300"><input id="showHydrants" type="checkbox" checked /> Trụ nước PCCC</label><label class="text-amber-300"><input id="showTeams" type="checkbox" checked /> Tổ chữa cháy</label></div>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-slate-700"><div id="map"></div><p class="border-t border-slate-800 bg-command-950 px-3 py-2 text-[11px] text-slate-400">● An toàn &nbsp; ● Sắp hết hạn &nbsp; ● Mất an toàn / Đang cháy &nbsp; ■ Trụ nước &nbsp; ■ Tổ chữa cháy</p></div>
+        <section class="rounded-2xl border border-slate-800 bg-command-900 p-4">
+          <div class="flex items-start justify-between gap-2"><div><h2 class="text-sm font-bold">Tuyến đường xe chữa cháy &amp; tiếp cận nguồn nước</h2><p class="text-xs text-slate-400">Lộ trình hiển thị chỉ mang tính tham khảo, cần xác minh tại hiện trường.</p></div><button id="clearRoute" class="rounded-lg bg-command-800 px-3 py-1.5 text-xs">Xóa tuyến</button></div>
+          <div id="routeDetails" class="mt-3 rounded-xl border border-slate-800 bg-command-950 p-3 text-xs text-slate-300">Chưa có sự cố cháy đang kích hoạt.</div>
+        </section>
+      </section>
+      <section class="space-y-4 lg:col-span-5">
+        <section class="rounded-2xl border border-slate-800 bg-command-900 p-4">
+          <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-bold">Danh sách cơ sở quản lý PCCC</h2><button id="addBtn" class="rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold">+ Thêm cơ sở</button></div>
+          <input id="search" placeholder="Tìm tên, địa chỉ, chủ cơ sở, thiết bị..." class="mt-3 w-full rounded-xl border border-slate-700 bg-command-950 px-3 py-2 text-sm" />
+          <div id="facilities" class="mt-3 max-h-[360px] space-y-2 overflow-y-auto"></div>
+        </section>
+        <section class="rounded-2xl border border-slate-800 bg-command-900 p-4"><div class="flex justify-between border-b border-slate-800 pb-2"><h2 class="text-sm font-bold">Chi tiết đối tượng</h2><span id="statusBadge" class="text-xs text-slate-400"></span></div><div id="details" class="mt-3 text-xs text-slate-300">Chọn một cơ sở trên danh sách hoặc bản đồ.</div></section>
+        <section class="rounded-2xl border border-slate-800 bg-command-900 p-4"><h2 class="text-sm font-bold">Nhật ký hoạt động</h2><div id="logs" class="mt-3 max-h-48 space-y-2 overflow-y-auto text-xs"></div></section>
+      </section>
+    </main>
   </div>
 
-  <!-- Modal Cài App PWA cho Android, iPhone/iPad (iOS) và Windows -->
-  <div id="installAppModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-950 via-red-950 to-slate-900 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <img id="modalPwaIconPreview" alt="114 Khánh Hội" class="w-9 h-9 rounded-xl border border-amber-300/60 shadow" />
-          <div>
-            <h3 class="font-extrabold text-sm sm:text-base">📲 Cài App • 114 KHÁNH HỘI (PWA)</h3>
-            <p class="text-[11px] text-amber-200">Cài đặt ứng dụng độc lập lên Android, iPhone/iPad và Windows</p>
-          </div>
-        </div>
-        <button type="button" data-close-modal="installAppModal" class="text-slate-300 hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
-      </div>
+  <dialog id="facilityDialog" class="w-[min(620px,95vw)] rounded-2xl border border-slate-700 bg-command-900 p-5 text-white backdrop:bg-black/70">
+    <form id="facilityForm" method="dialog" class="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+      <h2 class="sm:col-span-2 text-base font-bold">Thêm cơ sở quản lý PCCC</h2>
+      <label class="sm:col-span-2">Tên cơ sở *<input name="name" required class="mt-1 w-full rounded-lg border border-slate-700 bg-command-950 p-2" /></label>
+      <label class="sm:col-span-2">Địa chỉ *<input name="address" required class="mt-1 w-full rounded-lg border border-slate-700 bg-command-950 p-2" /></label>
+      <label>Vĩ độ *<input name="lat" type="number" step="any" value="10.7618" required class="mt-1 w-full rounded-lg border border-slate-700 bg-command-950 p-2" /></label>
+      <label>Kinh độ *<input name="lng" type="number" step="any" value="106.7042" required class="mt-1 w-full rounded-lg border border-slate-700 bg-command-950 p-2" /></label>
+      <label>Chủ cơ sở *<input name="owner" required class="mt-1 w-full rounded-lg border border-slate-700 bg-command-950 p-2" /></label>
+      <label>Số điện thoại<input name="phone" class="mt-1 w-full rounded-lg border border-slate-700 bg-command-950 p-2" /></label>
+      <label>Thiết bị PCCC<input name="equipment" value="Bình chữa cháy" class="mt-1 w-full rounded-lg border border-slate-700 bg-command-950 p-2" /></label>
+      <label>Ngày hết hạn thiết bị<input name="expiry" type="date" required class="mt-1 w-full rounded-lg border border-slate-700 bg-command-950 p-2" /></label>
+      <div class="sm:col-span-2 flex justify-end gap-2 border-t border-slate-800 pt-3"><button type="button" id="cancelAdd" class="rounded-lg bg-command-800 px-4 py-2">Hủy</button><button class="rounded-lg bg-emerald-600 px-4 py-2 font-semibold">Lưu cơ sở</button></div>
+    </form>
+  </dialog>
 
-      <div class="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto custom-scrollbar text-xs sm:text-sm">
-        <!-- Trạng thái chẩn đoán PWA thời gian thực -->
-        <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-2">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="font-bold text-xs uppercase tracking-wide text-amber-300">Chẩn đoán môi trường PWA</span>
-            <button
-              type="button"
-              id="triggerNativeInstallBtn"
-              class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow cursor-pointer"
-            >
-              ⚡ Cài đặt 114 Khánh Hội ngay
-            </button>
-          </div>
-          <div id="pwaDiagnosticsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-mono">
-            <div class="p-2 rounded-lg bg-slate-800/90 border border-slate-700">
-              <div class="text-slate-400">Giao thức</div>
-              <div id="diagProtocol" class="font-bold text-sky-300 mt-0.5">---</div>
-            </div>
-            <div class="p-2 rounded-lg bg-slate-800/90 border border-slate-700">
-              <div class="text-slate-400">Service Worker</div>
-              <div id="diagSwStatus" class="font-bold text-amber-300 mt-0.5">---</div>
-            </div>
-            <div class="p-2 rounded-lg bg-slate-800/90 border border-slate-700">
-              <div class="text-slate-400">Cài trực tiếp</div>
-              <div id="diagPromptStatus" class="font-bold text-emerald-300 mt-0.5">---</div>
-            </div>
-          </div>
-          <p id="pwaProtocolNotice" class="text-[11px] text-amber-200 leading-relaxed"></p>
-        </div>
-
-        <!-- Hướng dẫn từng nền tảng -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
-            <div class="font-extrabold text-emerald-950 text-sm">🤖 Android (Chrome / Edge)</div>
-            <ol class="list-decimal list-inside space-y-1.5 text-emerald-950/90 leading-relaxed">
-              <li>Mở trang qua <strong>https://</strong> hoặc <strong>http://localhost</strong> bằng Chrome hoặc Edge.</li>
-              <li>Nhấn nút <strong>Cài đặt 114 Khánh Hội ngay</strong> (nếu hiện) hoặc nhấn biểu tượng <strong>⋮ (3 chấm)</strong> ở góc trên bên phải.</li>
-              <li>Chọn <strong>Cài đặt ứng dụng</strong> hoặc <strong>Thêm vào màn hình chính</strong> và xác nhận <strong>Cài đặt</strong>.</li>
-            </ol>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-2">
-            <div class="font-extrabold text-sky-950 text-sm">🍎 iPhone / iPad (Safari)</div>
-            <ol class="list-decimal list-inside space-y-1.5 text-sky-950/90 leading-relaxed">
-              <li>Mở ứng dụng bằng trình duyệt <strong>Safari</strong> (trên iOS/iPadOS, trình duyệt khác không hỗ trợ thêm MH chính trực tiếp).</li>
-              <li>Nhấn nút <strong>Chia sẻ</strong> (biểu tượng ô vuông có mũi tên hướng lên).</li>
-              <li>Cuộn xuống chọn <strong>Thêm vào MH chính</strong> (<em>Add to Home Screen</em>) rồi nhấn <strong>Thêm</strong>.</li>
-            </ol>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-2">
-            <div class="font-extrabold text-indigo-950 text-sm">🪟 Windows (Edge / Chrome)</div>
-            <ol class="list-decimal list-inside space-y-1.5 text-indigo-950/90 leading-relaxed">
-              <li>Mở bằng <strong>Microsoft Edge</strong> hoặc <strong>Google Chrome</strong> qua địa chỉ HTTP/HTTPS.</li>
-              <li>Nhấn biểu tượng <strong>Cài đặt App</strong> trên thanh địa chỉ hoặc vào menu <strong>⋮ / ⋯</strong> → <strong>Ứng dụng</strong> → <strong>Cài đặt trang này làm ứng dụng</strong>.</li>
-              <li>Ứng dụng <strong>114 Khánh Hội</strong> sẽ mở riêng như phần mềm Windows và ghim lên Start/Taskbar.</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Thanh điều hướng nhanh dành cho điện thoại (Mobile Bottom Bar) -->
-  <nav id="mobileBottomNav" class="hidden md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 text-slate-200 border-t border-slate-800 backdrop-blur-md" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-    <div class="grid grid-cols-5 text-[10px] font-bold">
-      <button type="button" data-mob-nav="map" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-amber-300 cursor-pointer">
-        <span>🗺️</span>
-        <span>Bản đồ</span>
-      </button>
-      <button type="button" data-mob-nav="facilities" class="py-2.5 flex flex-col items-center justify-center gap-0.5 hover:text-white cursor-pointer">
-        <span>🏢</span>
-        <span>Cơ sở</span>
-      </button>
-      <button type="button" data-mob-nav="infra" class="py-2.5 flex flex-col items-center justify-center gap-0.5 hover:text-white cursor-pointer">
-        <span>💧🚒</span>
-        <span>Hạ tầng</span>
-      </button>
-      <button type="button" data-mob-nav="alarm" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-rose-400 hover:text-rose-300 cursor-pointer">
-        <span>🚨</span>
-        <span>Báo cháy</span>
-      </button>
-      <button type="button" data-mob-nav="install" class="py-2.5 flex flex-col items-center justify-center gap-0.5 text-sky-300 hover:text-sky-200 cursor-pointer">
-        <span>📲</span>
-        <span>Cài App</span>
-      </button>
-    </div>
-  </nav>
-<!-- ... existing code ... -->
-      // -------------------------------------------------------------------
-      // N. KHỞI TẠO SỰ KIỆN KHI TẢI TRANG & ĐÓNG GÓI PWA ĐỘNG TỪ 1 FILE
-      // -------------------------------------------------------------------
-      let deferredInstallPrompt = null;
-      let swRegistrationStatus = "Chưa đăng ký";
-
-      function generatePwaIconDataUrl(size) {
-        const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-
-        const r = Math.round(size * 0.2);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(r, 0);
-        ctx.arcTo(size, 0, size, size, r);
-        ctx.arcTo(size, size, 0, size, r);
-        ctx.arcTo(0, size, 0, 0, r);
-        ctx.arcTo(0, 0, size, 0, r);
-        ctx.closePath();
-        ctx.clip();
-
-        const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, "#071324");
-        grad.addColorStop(0.55, "#7f1d1d");
-        grad.addColorStop(1, "#dc2626");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, size);
-
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
-        ctx.lineWidth = Math.max(2, Math.round(size * 0.02));
-        ctx.strokeRect(
-          size * 0.04,
-          size * 0.04,
-          size * 0.92,
-          size * 0.92
-        );
-
-        const cx = size * 0.5;
-        const cy = size * 0.34;
-        const sw = size * 0.24;
-        const sh = size * 0.28;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - sh * 0.52);
-        ctx.lineTo(cx + sw * 0.5, cy - sh * 0.24);
-        ctx.lineTo(cx + sw * 0.44, cy + sh * 0.24);
-        ctx.quadraticCurveTo(cx, cy + sh * 0.62, cx, cy + sh * 0.62);
-        ctx.quadraticCurveTo(cx, cy + sh * 0.62, cx - sw * 0.44, cy + sh * 0.24);
-        ctx.lineTo(cx - sw * 0.5, cy - sh * 0.24);
-        ctx.closePath();
-        ctx.fillStyle = "#fef08a";
-        ctx.fill();
-        ctx.lineWidth = Math.max(2, Math.round(size * 0.015));
-        ctx.strokeStyle = "#991b1b";
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - sh * 0.25);
-        ctx.bezierCurveTo(
-          cx + sw * 0.25,
-          cy - sh * 0.05,
-          cx + sw * 0.2,
-          cy + sh * 0.25,
-          cx,
-          cy + sh * 0.32
-        );
-        ctx.bezierCurveTo(
-          cx - sw * 0.2,
-          cy + sh * 0.25,
-          cx - sw * 0.25,
-          cy - sh * 0.05,
-          cx,
-          cy - sh * 0.25
-        );
-        ctx.fillStyle = "#dc2626";
-        ctx.fill();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = `900 ${Math.round(size * 0.17)}px Inter, Arial, sans-serif`;
-        ctx.fillText("114", cx, size * 0.63);
-
-        ctx.fillStyle = "#fde047";
-        ctx.font = `800 ${Math.round(size * 0.092)}px Inter, Arial, sans-serif`;
-        ctx.fillText("KHÁNH HỘI", cx, size * 0.81);
-
-        ctx.restore();
-        return canvas.toDataURL("image/png");
-      }
-
-      function setupDynamicManifestAndIcons() {
-        const icon192 = generatePwaIconDataUrl(192);
-        const icon512 = generatePwaIconDataUrl(512);
-
-        const favLink = document.getElementById("dynamicFaviconLink");
-        const appleLink = document.getElementById("<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />");
-        const previewImg = document.getElementById("modalPwaIconPreview");
-        if (favLink) favLink.href = icon192;
-        if (appleLink) appleLink.href = icon192;
-        if (previewImg) previewImg.src = icon192;
-
-        const currentHref = window.location.href.split("#")[0];
-        const manifestObj = {
-          name: "Quản lý PCCC Phường Khánh Hội",
-          short_name: "114 Khánh Hội",
-          description: "Ứng dụng quản lý PCCC & CNCH, bản đồ số, trụ nước, tổ chữa cháy công cộng và tiếp nhận báo cháy Phường Khánh Hội, TP. Hồ Chí Minh.",
-          start_url: currentHref || "./",
-          scope: "./",
-          display: "standalone",
-          orientation: "portrait-primary",
-          background_color: "#071324",
-          theme_color: "#dc2626",
-          lang: "vi",
-          icons: [
-            {
-              src: icon192,
-              sizes: "192x192",
-              type: "image/png",
-              purpose: "any maskable"
-            },
-            {
-              src: icon512,
-              sizes: "512x512",
-              type: "image/png",
-              purpose: "any maskable"
-            }
-          ]
-        };
-
-        const manifestLink = document.getElementById(<link rel="manifest" href="./manifest.json" />);
-        if (manifestLink) {
-          const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-          const blobUrl = URL.createObjectURL(blob);
-          manifestLink.href = blobUrl;
-        }
-      }
-
-      async function registerDynamicServiceWorker() {
-  if (!window.isSecureContext) {
-    swRegistrationStatus = "Cần HTTPS hoặc localhost";
-    return;
-  }
-
-  if (!("serviceWorker" in navigator)) {
-    swRegistrationStatus = "Trình duyệt không hỗ trợ";
-    return;
-  }
-
-  try {
-    const registration = await navigator.serviceWorker.register(
-      "./service-worker.js",
-      { scope: "./" }
-    );
-
-    swRegistrationStatus = registration.active
-      ? "Đã kích hoạt (Active)"
-      : "Đã đăng ký, đang khởi động";
-  } catch (error) {
-    swRegistrationStatus = "Không thể đăng ký Service Worker";
-    console.error("Service Worker registration failed:", error);
-  }
-} {
-        const proto = window.location.protocol;
-        const isHttpContext = proto === "http:" || proto === "https:";
-        if (!isHttpContext) {
-          swRegistrationStatus = "Bị hạn chế (đang mở file://)";
-          return;
-        }
-        if (!("serviceWorker" in navigator)) {
-          swRegistrationStatus = "Trình duyệt không hỗ trợ";
-          return;
-        }
-        try {
-          const swCode = `
-            const CACHE_NAME = "khanhhoi-pccc-pwa-v1";
-            self.addEventListener("install", (event) => {
-              self.skipWaiting();
-              event.waitUntil(
-                caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]).catch(() => {}))
-              );
-            });
-            self.addEventListener("activate", (event) => {
-              event.waitUntil(
-                caches.keys().then((keys) =>
-                  Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-                ).then(() => self.clients.claim())
-              );
-            });
-            self.addEventListener("fetch", (event) => {
-              if (event.request.method !== "GET") return;
-              event.respondWith(
-                fetch(event.request).catch(() => caches.match(event.request))
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: "application/javascript" });
-          const swUrl = URL.createObjectURL(swBlob);
-          await navigator.serviceWorker.register(swUrl, { scope: "./" });
-          swRegistrationStatus = "Đã kích hoạt (Active)";
-        } catch (err) {
-          swRegistrationStatus = "Không thể đăng ký trên nguồn Blob/địa chỉ hiện tại";
-          console.warn("SW registration note:", err);
-        }
-      }
-
-      function updateInstallModalDiagnostics() {
-        const proto = window.location.protocol || "unknown";
-        const isHttp = proto === "http:" || proto === "https:";
-        document.getElementById("diagProtocol").textContent = proto;
-        document.getElementById("diagSwStatus").textContent = swRegistrationStatus;
-        document.getElementById("diagPromptStatus").textContent = deferredInstallPrompt
-          ? "Sẵn sàng cài trực tiếp"
-          : "Dùng menu trình duyệt";
-
-        const installBtn = document.getElementById("triggerNativeInstallBtn");
-        const noticeEl = document.getElementById("pwaProtocolNotice");
-
-        if (deferredInstallPrompt) {
-          installBtn.classList.remove("hidden");
-        } else {
-          installBtn.classList.add("hidden");
-        }
-
-        if (!isHttp) {
-          noticeEl.textContent =
-            "Lưu ý: Bạn đang mở trực tiếp từ tệp cục bộ (file://). Android/Windows Chrome/Edge yêu cầu chạy qua máy chủ http:// hoặc https:// để kích hoạt đầy đủ Service Worker và hộp thoại cài đặt PWA tự động; trên iPhone/iPad hãy mở bằng Safari và chọn Chia sẻ -> Thêm vào MH chính.";
-        } else {
-          noticeEl.textContent =
-            "Môi trường HTTP/HTTPS hợp lệ cho PWA. Nếu nút 'Cài đặt 114 Khánh Hội ngay' chưa hiện, hãy làm theo hướng dẫn từng thiết bị bên dưới.";
-        }
-      }
-
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        updateInstallModalDiagnostics();
-      });
-
-      window.addEventListener("appinstalled", () => {
-        deferredInstallPrompt = null;
-        updateInstallModalDiagnostics();
-        showToast("Đã cài đặt ứng dụng 114 Khánh Hội thành công!", "success");
-      });
-
-      document.addEventListener("DOMContentLoaded", async () => {
-        setupDynamicManifestAndIcons();
-        await registerDynamicServiceWorker();
-        await ensureAuthInitialized();
-        setupFallbackMapEvents();
-
-        const syncMainAppVisibility = () => {
-          const mainHidden = document.getElementById("mainApp").classList.contains("hidden");
-          const mobNav = document.getElementById("mobileBottomNav");
-          if (mobNav) {
-            if (mainHidden) mobNav.classList.add("hidden");
-            else mobNav.classList.remove("hidden");
-          }
-        };
-
-        const openInstallModalFn = () => {
-          updateInstallModalDiagnostics();
-          openModal("installAppModal");
-        };
-
-        document.getElementById("openInstallModalBtn")?.addEventListener("click", openInstallModalFn);
-        document.getElementById("triggerNativeInstallBtn")?.addEventListener("click", async () => {
-          if (!deferredInstallPrompt) {
-            showToast("Hãy dùng menu trình duyệt để cài đặt ứng dụng.", "info");
-            return;
-          }
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-          updateInstallModalDiagnostics();
-          if (choice && choice.outcome === "accepted") {
-            closeModal("installAppModal");
-          }
-        });
-
-        document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const tab = btn.getAttribute("data-mob-nav");
-            document.querySelectorAll("[data-mob-nav]").forEach((b) => {
-              b.classList.remove("text-amber-300");
-            });
-            btn.classList.add("text-amber-300");
-
-            if (tab === "map") {
-              document.getElementById("wardFallbackCanvas")?.scrollIntoView({ behavior: "smooth", block: "center" });
-            } else if (tab === "facilities") {
-              document.getElementById("listPanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
-            } else if (tab === "infra") {
-              document.getElementById("hydrantQuickList")?.scrollIntoView({ behavior: "smooth", block: "center" });
-            } else if (tab === "alarm") {
-              document.getElementById("openHelp114ModalBtn")?.click();
-            } else if (tab === "install") {
-              openInstallModalFn();
-            }
-          });
-        });
-
-        const origLoginSubmit = document.getElementById("loginForm").onsubmit;
-        void origLoginSubmit;
-        const observer = new MutationObserver(syncMainAppVisibility);
-        observer.observe(document.getElementById("mainApp"), { attributes: true, attributeFilter: ["class"] });
-        syncMainAppVisibility();
-
-        ["facilityModal", "help114Modal", "infraModal", "excelModal", "settingsModal", "auditLogModal", "installAppModal"].forEach((modalId) => {
-          const el = document.getElementById(modalId);
-          if (el) {
-            el.addEventListener("click", (e) => {
-              if (e.target.id === modalId) closeModal(modalId);
-            });
-          }
-        });
-<!-- ... existing code ... -->
-        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
-          btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
-        });
-        ["facilityModal", "help114Modal", "infraModal", "excelModal", "settingsModal", "auditLogModal"].forEach((modalId) => {
-          document.getElementById(modalId).addEventListener("click", (e) => {
-            if (e.target.id === modalId) closeModal(modalId);
-          });
-        });
-      });
-    })();
+  <script>
+  (() => {
+    "use strict";
+    const creds = { officer: "CB_KHANHHOI", password: "Pccc@2026", pin: "1140" };
+    const days = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    const state = { facilities: [
+      { id:"CS-KH-101", name:"Chung cư Mini & Căn hộ dịch vụ Khánh Hội 01", address:"206 Nguyễn Tất Thành, Phường Khánh Hội, TP.HCM", lat:10.7606, lng:106.7064, owner:"Nguyễn Văn Mẫu A", phone:"0912000001", equipment:"Bình chữa cháy ABC MFZL4", expiry:days(210), incidents:[] },
+      { id:"CS-KH-102", name:"Trung tâm Thương mại & Kho hàng Bến Vân Đồn", address:"128 Bến Vân Đồn, Phường Khánh Hội, TP.HCM", lat:10.7625, lng:106.7028, owner:"Trần Quốc Mẫu D", phone:"0913000004", equipment:"Bình chữa cháy bột MFZ8", expiry:days(18), incidents:[] },
+      { id:"CS-KH-103", name:"Xưởng Gia công Cơ khí Hoàng Diệu", address:"78 Hoàng Diệu, Phường Khánh Hội, TP.HCM", lat:10.7632, lng:106.7058, owner:"Lê Hoàng Mẫu F", phone:"0914000006", equipment:"Bình chữa cháy CO2 MT5", expiry:days(-12), incidents:[] },
+      { id:"CS-KH-104", name:"Nhà hàng & Dịch vụ ăn uống Tôn Đản 04", address:"54 Tôn Đản, Phường Khánh Hội, TP.HCM", lat:10.7599, lng:106.7082, owner:"Phạm Thị Mẫu H", phone:"0915000008", equipment:"Bình chữa cháy bột", expiry:days(190), incidents:[] },
+      { id:"CS-KH-105", name:"Kho Vật tư Điện máy Khánh Hội 05", address:"156 Bến Vân Đồn, Phường Khánh Hội, TP.HCM", lat:10.7618, lng:106.7039, owner:"Ngô Minh Mẫu K", phone:"0916000010", equipment:"Bình chữa cháy khí sạch", expiry:days(25), incidents:[] }
+    ], hydrants:[
+      { id:"TN-KH-01", name:"Trụ nước KH-01 Nguyễn Tất Thành", address:"198 Nguyễn Tất Thành", lat:10.7604,lng:106.7068 },
+      { id:"TN-KH-02", name:"Trụ nước KH-02 Bến Vân Đồn", address:"Bến Vân Đồn",lat:10.7623,lng:106.7024 },
+      { id:"TN-KH-03", name:"Trụ nước KH-03 Hoàng Diệu",address:"84 Hoàng Diệu",lat:10.7634,lng:106.7052 },
+      { id:"TN-KH-04", name:"Trụ nước KH-04 Tôn Đản",address:"Tôn Đản",lat:10.7596,lng:106.7089 }
+    ], teams:[
+      {id:"TCC-KH-01",name:"Tổ chữa cháy công cộng Khu phố 1",address:"Nguyễn Tất Thành",lat:10.7609,lng:106.7061,leader:"Trần Minh Mẫu"},
+      {id:"TCC-KH-02",name:"Tổ chữa cháy công cộng Khu phố 2",address:"Bến Vân Đồn",lat:10.7628,lng:106.7031,leader:"Lê Thị Mẫu"},
+      {id:"TCC-KH-03",name:"Tổ chữa cháy công cộng Khu phố 3",address:"Hoàng Diệu",lat:10.7629,lng:106.7066,leader:"Phạm Quốc Mẫu"}
+    ], filter:"ALL", query:"", selected:null, incident:null, logs:[], siren:false, failed:0 };
+    let map, markers, infrastructure, route, sirenTimer;
+    const status = f => {
+      const remain = Math.ceil((new Date(f.expiry + "T23:59:59") - new Date()) / 86400000);
+      if (state.incident === f.id || remain <= 0) return { code:"RED", text:state.incident === f.id ? "ĐANG CHÁY" : "Mất an toàn", color:"#ef4444" };
+      if (remain <= 30) return { code:"YELLOW", text:"Sắp mất an toàn", color:"#facc15" };
+      return { code:"GREEN", text:"An toàn PCCC", color:"#22c55e" };
+    };
+    function toast(msg, danger=false) { const el=document.createElement("div"); el.className=`rounded-xl border px-4 py-3 text-xs shadow-xl ${danger?"border-rose-500 bg-rose-950":"border-emerald-500 bg-emerald-950"}`; el.textContent=msg; document.getElementById("toasts").append(el); setTimeout(()=>el.remove(),4000); }
+    function log(msg) { state.logs.unshift({time:new Date().toLocaleTimeString("vi-VN"),msg}); state.logs=state.logs.slice(0,40); document.getElementById("logs").innerHTML=state.logs.map(x=>`<div class="rounded-lg border border-slate-800 bg-command-950 p-2"><span class="font-mono text-slate-500">[${esc(x.time)}]</span> ${esc(x.msg)}</div>`).join(""); }
+    function filtered() { return state.facilities.filter(f=>(state.filter==="ALL"||status(f).code===state.filter)&&(!state.query||[f.name,f.address,f.owner,f.phone,f.equipment].join(" ").toLowerCase().includes(state.query.toLowerCase()))); }
+    function render() {
+      const counts={GREEN:0,YELLOW:0,RED:0}; state.facilities.forEach(f=>counts[status(f).code]++);
+      document.getElementById("total").textContent=state.facilities.length; document.getElementById("green").textContent=counts.GREEN; document.getElementById("yellow").textContent=counts.YELLOW; document.getElementById("red").textContent=counts.RED; document.getElementById("infra").textContent=`${state.hydrants.length} / ${state.teams.length}`;
+      document.getElementById("facilities").innerHTML=filtered().map(f=>{const s=status(f);return `<button data-id="${esc(f.id)}" class="facility w-full rounded-xl border ${state.selected===f.id?"border-sky-400":"border-slate-800"} bg-command-950 p-3 text-left"><span class="mr-2 inline-block h-3 w-3 rounded-full" style="background:${s.color}"></span><b>${esc(f.name)}</b><span class="float-right text-[10px]" style="color:${s.color}">${s.text}</span><div class="mt-1 text-[11px] text-slate-400">${esc(f.address)}</div><div class="mt-1 font-mono text-[10px] text-slate-500">${esc(f.id)} • ${f.lat.toFixed(4)}, ${f.lng.toFixed(4)}</div></button>`;}).join("")||'<p class="p-3 text-xs text-slate-400">Không tìm thấy cơ sở.</p>';
+      document.querySelectorAll(".facility").forEach(b=>b.onclick=()=>select(b.dataset.id,true));
+      const f=state.facilities.find(x=>x.id===state.selected);
+      if(f){const s=status(f);document.getElementById("statusBadge").textContent=s.text;document.getElementById("statusBadge").style.color=s.color;document.getElementById("details").innerHTML=`<div class="space-y-2 rounded-xl bg-command-950 p-3"><b class="text-sm">${esc(f.name)}</b><p>${esc(f.address)}</p><p class="font-mono text-sky-300">${f.lat.toFixed(6)}, ${f.lng.toFixed(6)}</p><p>Chủ cơ sở: ${esc(f.owner)} • ${esc(f.phone)}</p><p>Thiết bị: ${esc(f.equipment)}</p><p>Hết hạn: ${esc(f.expiry)}</p><p class="text-amber-200">${s.code==="GREEN"?"Thiết bị và hồ sơ còn hiệu lực.":s.code==="YELLOW"?"Thiết bị sắp hết hạn trong 30 ngày.":"Thiết bị đã hết hạn hoặc đang có sự cố."}</p><p>Sự cố đã ghi nhận: ${f.incidents.length}</p></div>`;}else{document.getElementById("details").textContent="Chọn một cơ sở trên danh sách hoặc bản đồ.";document.getElementById("statusBadge").textContent="";}
+      if(map) renderMarkers();
+    }
+    function select(id,pan=false){state.selected=id;render();if(pan&&map){const f=state.facilities.find(x=>x.id===id);if(f)map.setView([f.lat,f.lng],17);}}
+    function renderMarkers(){markers.clearLayers();infrastructure.clearLayers();filtered().forEach(f=>{const s=status(f),icon=L.divIcon({className:"",html:`<div class="marker ${state.incident===f.id?"pulse":""}" style="background:${s.color}"></div>`,iconSize:[18,18],iconAnchor:[9,9]});L.marker([f.lat,f.lng],{icon}).addTo(markers).bindPopup(`<b>${esc(f.name)}</b><br>${esc(f.address)}<br><span style="color:${s.color}">${s.text}</span>`).on("click",()=>select(f.id));});if(document.getElementById("showHydrants").checked)state.hydrants.forEach(h=>L.marker([h.lat,h.lng]).addTo(infrastructure).bindPopup(esc(h.name)));if(document.getElementById("showTeams").checked)state.teams.forEach(t=>L.marker([t.lat,t.lng]).addTo(infrastructure).bindPopup(esc(t.name)));}
+    function initMap(){if(map)return;if(!window.L){document.getElementById("map").textContent="Không tải được thư viện bản đồ. Vui lòng kiểm tra kết nối mạng.";return;}map=L.map("map").setView([10.7615,106.7055],16);map._base=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);markers=L.layerGroup().addTo(map);infrastructure=L.layerGroup().addTo(map);route=L.layerGroup().addTo(map);renderMarkers();}
+    function drawRoute(f){if(!map)return;route.clearLayers();const h=state.hydrants.reduce((a,b)=>Math.hypot(a.lat-f.lat,a.lng-f.lng)<Math.hypot(b.lat-f.lat,b.lng-f.lng)?a:b);const line=L.polyline([[10.7592,106.7075],[h.lat,h.lng],[f.lat,f.lng]],{color:"#ef4444",weight:5,dashArray:"10,6"}).addTo(route);L.polyline([[h.lat,h.lng],[f.lat,f.lng]],{color:"#38bdf8",weight:3}).addTo(route);map.fitBounds(line.getBounds().pad(.25));document.getElementById("routeDetails").innerHTML=`<b class="text-rose-300">MỤC TIÊU CHÁY: ${esc(f.name)}</b><p class="mt-2">Địa chỉ: ${esc(f.address)}</p><p class="mt-1 text-sky-300">Nguồn nước gần nhất: ${esc(h.name)}</p><p class="mt-2 text-amber-200">Tuyến sơ bộ trên bản đồ — cần xác minh điều kiện đường và hiện trường.</p>`;}
+    function setIncident(){const f=state.facilities.find(x=>x.id==="CS-KH-103")||state.facilities[0];if(!f)return;state.incident=f.id;f.incidents.unshift({date:new Date().toLocaleDateString("vi-VN"),cause:"Cảnh báo giả lập từ hệ thống báo cháy TP.HCM",handling:"Đã phát cảnh báo và thiết lập tuyến tiếp cận"});document.getElementById("emergency").classList.remove("hidden");document.getElementById("alarmText").textContent=`CHÁY TẠI ${f.name} — ${f.address}`;render();drawRoute(f);log(`BÁO CHÁY: ${f.name} (${f.address})`);toast(`Cảnh báo cháy tại ${f.name}`,true);if(state.siren)startSiren();}
+    function startSiren(){stopSiren();sirenTimer=setInterval(()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=700;g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25);o.onended=()=>c.close();}catch(e){console.warn("Không thể phát còi:",e);}},1200);}
+    function stopSiren(){clearInterval(sirenTimer);sirenTimer=null;}
+    document.getElementById("fillCreds").onclick=()=>{document.getElementById("officer").value=creds.officer;document.getElementById("password").value=creds.password;document.getElementById("pin").value=creds.pin;};
+    document.getElementById("loginForm").onsubmit=e=>{e.preventDefault();const valid=document.getElementById("officer").value.trim().toUpperCase()===creds.officer&&document.getElementById("password").value===creds.password&&document.getElementById("pin").value===creds.pin;const error=document.getElementById("loginError");if(!valid){error.textContent="Mã cán bộ, mật khẩu hoặc PIN không đúng.";error.classList.remove("hidden");state.failed++;return;}error.classList.add("hidden");document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");document.getElementById("activeOfficer").textContent=creds.officer;initMap();select(state.facilities[0].id);log("Cán bộ đăng nhập thành công.");};
+    document.getElementById("lock").onclick=()=>{stopSiren();document.getElementById("app").classList.add("hidden");document.getElementById("login").classList.remove("hidden");document.getElementById("password").value="";};
+    document.getElementById("simulate").onclick=setIncident;
+    document.getElementById("clearAlarm").onclick=()=>{state.incident=null;stopSiren();document.getElementById("emergency").classList.add("hidden");render();log("Đã xác nhận xử lý / tắt cảnh báo.");toast("Đã tắt cảnh báo.");};
+    document.getElementById("focusRoute").onclick=()=>{const f=state.facilities.find(x=>x.id===state.incident);if(f)drawRoute(f);};
+    document.getElementById("clearRoute").onclick=()=>{if(route)route.clearLayers();document.getElementById("routeDetails").textContent="Đã xóa vệt tuyến đường trên bản đồ.";};
+    document.getElementById("toggleSiren").onclick=e=>{state.siren=!state.siren;e.currentTarget.textContent=`Còi: ${state.siren?"Bật":"Tắt"}`;if(state.siren&&state.incident)startSiren();else stopSiren();};
+    document.getElementById("search").oninput=e=>{state.query=e.target.value;render();};
+    document.querySelectorAll(".kpi").forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;render();});
+    document.getElementById("showHydrants").onchange=renderMarkers;document.getElementById("showTeams").onchange=renderMarkers;
+    document.querySelectorAll(".mapmode").forEach(b=>b.onclick=()=>{if(!map)return;map.removeLayer(map._base);const urls={street:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",dark:"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",satellite:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"};map._base=L.tileLayer(urls[b.dataset.mode],{maxZoom:19}).addTo(map);});
+    document.getElementById("addBtn").onclick=()=>document.getElementById("facilityDialog").showModal();document.getElementById("cancelAdd").onclick=()=>document.getElementById("facilityDialog").close();
+    document.getElementById("facilityForm").onsubmit=e=>{e.preventDefault();const d=new FormData(e.currentTarget),f={id:`CS-KH-${Date.now()}`,name:d.get("name").trim(),address:d.get("address").trim(),lat:Number(d.get("lat")),lng:Number(d.get("lng")),owner:d.get("owner").trim(),phone:d.get("phone").trim(),equipment:d.get("equipment").trim(),expiry:d.get("expiry"),incidents:[]};if(!Number.isFinite(f.lat)||!Number.isFinite(f.lng)||f.lat < -90||f.lat>90||f.lng < -180||f.lng>180){toast("Tọa độ không hợp lệ.",true);return;}state.facilities.unshift(f);document.getElementById("facilityDialog").close();e.currentTarget.reset();select(f.id,true);log(`Đã thêm cơ sở ${f.name}.`);toast("Đã thêm cơ sở.");};
+    document.getElementById("export").onclick=()=>{if(!window.XLSX){toast("Thư viện Excel chưa sẵn sàng.",true);return;}const rows=state.facilities.map(f=>({Ma_Co_So:f.id,Ten_Co_So:f.name,Dia_Chi:f.address,Vi_Do_Lat:f.lat,Kinh_Do_Lng:f.lng,Trang_Thai_PCCC:status(f).text,Chu_Co_So:f.owner,SDT:f.phone,Thiet_Bi_PCCC:f.equipment,Ngay_Het_Han:f.expiry}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"CoSo_PCCC");XLSX.writeFile(wb,`QuanLy_PCCC_KhanhHoi_${new Date().toISOString().slice(0,10)}.xlsx`);log("Đã xuất báo cáo Excel.");};
+    document.getElementById("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;if(!window.XLSX){toast("Thư viện Excel chưa sẵn sàng.",true);return;}try{const wb=XLSX.read(await file.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});let count=0;rows.forEach((r,i)=>{const name=String(r.Ten_Co_So||r["Tên cơ sở"]||r.name||"").trim();if(!name)return;const id=String(r.Ma_Co_So||`CS-IMP-${Date.now()}-${i}`);const lat=Number(r.Vi_Do_Lat||r.Lat||r.lat||10.7615),lng=Number(r.Kinh_Do_Lng||r.Lng||r.lng||106.7055);if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat>90||lng < -180||lng>180)throw new Error(`Tọa độ không hợp lệ tại dòng ${i+2}`);const f={id,name,address:String(r.Dia_Chi||r["Địa chỉ"]||"Phường Khánh Hội, TP.HCM"),lat,lng,owner:String(r.Chu_Co_So||r["Chủ cơ sở"]||""),phone:String(r.SDT_Chu_Co_So||r.SDT||""),equipment:String(r.Thiet_Bi_PCCC||r["Thiết bị PCCC"]||"Bình chữa cháy"),expiry:String(r.Ngay_Het_Han_Thiet_Bi||r.EquipExpiry||days(45)),incidents:[]};const existing=state.facilities.findIndex(x=>x.id===id);if(existing>=0)state.facilities[existing]=f;else state.facilities.unshift(f);count++;});render();log(`Đã nhập ${count} bản ghi từ ${file.name}.`);toast(`Đã nhập ${count} cơ sở.`);}catch(err){console.error(err);toast(`Không thể nhập Excel: ${err.message}`,true);}};
+    if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("./service-worker.js").catch(err=>console.error("Service Worker registration failed:",err));
+  })();
   </script>
 </body>
 </html>

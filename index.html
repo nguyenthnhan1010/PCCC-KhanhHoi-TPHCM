@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="114 Khánh Hội" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link id="dynamicFaviconLink" rel="icon" type="image/png" href="" />
-  <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" sizes="192x192" href="" />
-  <link id="dynamicManifestLink" rel="manifest" href="" /><!-- ... existing code ... -->
+  <link id="<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />" rel="apple-touch-icon" sizes="192x192" href="" />
+  <link id="<link rel="manifest" href="./manifest.json" />" rel="manifest" href="" /><!-- ... existing code ... -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -249,7 +249,7 @@
         const icon512 = generatePwaIconDataUrl(512);
 
         const favLink = document.getElementById("dynamicFaviconLink");
-        const appleLink = document.getElementById("dynamicAppleTouchIcon");
+        const appleLink = document.getElementById("<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />");
         const previewImg = document.getElementById("modalPwaIconPreview");
         if (favLink) favLink.href = icon192;
         if (appleLink) appleLink.href = icon192;
@@ -283,7 +283,7 @@
           ]
         };
 
-        const manifestLink = document.getElementById("dynamicManifestLink");
+        const manifestLink = document.getElementById(<link rel="manifest" href="./manifest.json" />);
         if (manifestLink) {
           const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
           const blobUrl = URL.createObjectURL(blob);

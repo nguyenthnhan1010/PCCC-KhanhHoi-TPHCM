@@ -497,6 +497,7 @@
           state.incidents = [];
           state.profiles = [];
           state.loadAgain = false;
+          renderAll();
           clearInterval(state.pollTimer);
           state.pollTimer = null;
           showOnly("authScreen");
@@ -609,6 +610,7 @@
               state.infrastructure = [];
               state.incidents = [];
               state.profiles = [];
+              renderAll();
               setSession(null);
               showOnly("pendingScreen");
               return;
@@ -617,6 +619,8 @@
             $("#userRole").textContent = valueLabel(labels.roles, currentProfile.role);
             $$(".admin-action").forEach((button) => button.classList.toggle("hidden", !isAdmin()));
             $$(".admin-only").forEach((button) => button.classList.toggle("hidden", currentProfile.role !== "admin"));
+            if (currentProfile.role !== "admin") state.profiles = [];
+            if (state.page === "users" && currentProfile.role !== "admin") showPage("dashboard");
             state.facilities = facilities || [];
             state.infrastructure = infrastructure || [];
             state.incidents = incidents || [];
@@ -769,7 +773,14 @@
         }
 
         function renderProfiles() {
-          if (state.profile?.role !== "admin") return;
+          if (state.profile?.role !== "admin") {
+            state.profiles = [];
+            $("#profileCount").textContent = "";
+            $("#profileRows").replaceChildren();
+            $("#profilesEmpty").classList.add("hidden");
+            if (state.page === "users") showPage("dashboard");
+            return;
+          }
           $("#profileCount").textContent = `${state.profiles.length} tài khoản`;
           $("#profileRows").innerHTML = state.profiles.map((profile) => `<tr>
             <td><strong>${html(profile.full_name || "Chưa khai báo")}</strong><small>${html(profile.id)}</small></td>

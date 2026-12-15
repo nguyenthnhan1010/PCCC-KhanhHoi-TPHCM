@@ -1,0 +1,26 @@
+{
+  "name": "Hệ thống Quản lý PCCC & CNCH Phường Khánh Hội",
+  "short_name": "114 Khánh Hội",
+  "description": "Ứng dụng quản lý PCCC và CNCH Phường Khánh Hội",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071324",
+  "theme_color": "#dc2626",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -292,6 +292,30 @@
       }
 
       async function registerDynamicServiceWorker() {
+  if (!window.isSecureContext) {
+    swRegistrationStatus = "Cần HTTPS hoặc localhost";
+    return;
+  }
+
+  if (!("serviceWorker" in navigator)) {
+    swRegistrationStatus = "Trình duyệt không hỗ trợ";
+    return;
+  }
+
+  try {
+    const registration = await navigator.serviceWorker.register(
+      "./service-worker.js",
+      { scope: "./" }
+    );
+
+    swRegistrationStatus = registration.active
+      ? "Đã kích hoạt (Active)"
+      : "Đã đăng ký, đang khởi động";
+  } catch (error) {
+    swRegistrationStatus = "Không thể đăng ký Service Worker";
+    console.error("Service Worker registration failed:", error);
+  }
+} {
         const proto = window.location.protocol;
         const isHttpContext = proto === "http:" || proto === "https:";
         if (!isHttpContext) {
